@@ -31,7 +31,9 @@ def create_lead(payload: LeadCreate, session: Session = Depends(get_session)):
     if existing:
         raise HTTPException(status_code=409, detail="A lead with this email already exists.")
 
-    lead = Lead(**payload.model_dump(), email=str(payload.email))
+    lead_data = payload.model_dump()
+    lead_data["email"] = str(payload.email)
+    lead = Lead(**lead_data)
     session.add(lead)
     session.commit()
     session.refresh(lead)
